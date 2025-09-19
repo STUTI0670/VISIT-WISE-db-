@@ -124,6 +124,34 @@ export function RequestView({ request }: RequestViewProps) {
         </div>
     );
 
+    const renderMaternalHealthInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="Institutional Delivery (for total Birth)" />
+            <Input placeholder="C-Section Delivery" />
+        </div>
+    );
+
+    const renderInfantChildHealthInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="Full Immunization Coverage" />
+            <Input placeholder="Children with Diarrhoea" />
+        </div>
+    );
+
+    const renderCommunicableDiseasesInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="TB Notification Rate" />
+            <Input placeholder="Malaria Annual Parasite Incidence" />
+        </div>
+    );
+
+    const renderNonCommunicableDiseasesInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="Hypertension Screening" />
+            <Input placeholder="Diabetes Screening" />
+        </div>
+    );
+
     const renderActionPanel = () => {
         if (!isAssignee || request.status === 'Completed' || request.status === 'Rejected') {
             return null;
@@ -143,19 +171,35 @@ export function RequestView({ request }: RequestViewProps) {
                                 <AccordionContent>{renderDemographicInputs()}</AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="item-2">
-                                <AccordionTrigger>3. Health-Human Resource (Rural)</AccordionTrigger>
-                                <AccordionContent>{renderHealthResourceInputs()}</AccordionContent>
+                                <AccordionTrigger>2. Maternal Health</AccordionTrigger>
+                                <AccordionContent>{renderMaternalHealthInputs()}</AccordionContent>
                             </AccordionItem>
                              <AccordionItem value="item-3">
-                                <AccordionTrigger>5. Salient Features of Physical Progress under NHM</AccordionTrigger>
-                                <AccordionContent>{renderPhysicalProgressInputs()}</AccordionContent>
+                                <AccordionTrigger>3. New-born, Infant & Child Health</AccordionTrigger>
+                                <AccordionContent>{renderInfantChildHealthInputs()}</AccordionContent>
                             </AccordionItem>
                              <AccordionItem value="item-4">
-                                <AccordionTrigger>6. Financial Progress under NRHM</AccordionTrigger>
-                                <AccordionContent>{renderFinancialProgressInputs()}</AccordionContent>
+                                <AccordionTrigger>4. Communicable Diseases</AccordionTrigger>
+                                <AccordionContent>{renderCommunicableDiseasesInputs()}</AccordionContent>
                             </AccordionItem>
                             <AccordionItem value="item-5">
-                                <AccordionTrigger>7. Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)</AccordionTrigger>
+                                <AccordionTrigger>5. Non-Communicable Diseases (NCDs) and Injuries</AccordionTrigger>
+                                <AccordionContent>{renderNonCommunicableDiseasesInputs()}</AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-6">
+                                <AccordionTrigger>6. Health-Human Resource (Rural)</AccordionTrigger>
+                                <AccordionContent>{renderHealthResourceInputs()}</AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="item-7">
+                                <AccordionTrigger>7. Salient Features of Physical Progress under NHM</AccordionTrigger>
+                                <AccordionContent>{renderPhysicalProgressInputs()}</AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="item-8">
+                                <AccordionTrigger>8. Financial Progress under NRHM</AccordionTrigger>
+                                <AccordionContent>{renderFinancialProgressInputs()}</AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-9">
+                                <AccordionTrigger>9. Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)</AccordionTrigger>
                                 <AccordionContent>{renderAyushmanBharatInputs()}</AccordionContent>
                             </AccordionItem>
                         </Accordion>
