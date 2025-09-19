@@ -55,7 +55,7 @@ export function SidebarNav() {
                 isActive={isLinkActive(item.href)}
                 tooltip={item.label}
                 >
-                <Link href="#">
+                <Link href={item.href}>
                     <item.icon />
                     <span>{item.label}</span>
                 </Link>
