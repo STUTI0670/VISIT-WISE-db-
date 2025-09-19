@@ -1,13 +1,12 @@
 'use client';
 
 import { USERS, User } from '@/lib/data';
-import { UserRole } from '@/types';
 import { useRouter } from 'next/navigation';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface AuthContextType {
   user: User | null;
-  login: (role: UserRole) => void;
+  login: (email: string, password: string) => boolean;
   logout: () => void;
 }
 
@@ -17,12 +16,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
 
-  const login = (role: UserRole) => {
-    const userToLogin = USERS.find((u) => u.role === role);
+  const login = (email: string, password: string) => {
+    const userToLogin = USERS.find(
+      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
+    );
     if (userToLogin) {
       setUser(userToLogin);
       router.push('/dashboard');
+      return true;
     }
+    return false;
   };
 
   const logout = () => {

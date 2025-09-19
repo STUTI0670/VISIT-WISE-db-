@@ -11,6 +11,8 @@ export type User = {
   name: string;
   role: UserRole;
   avatarUrl: string;
+  email: string;
+  password?: string;
 };
 
 export type RequestStatus =
