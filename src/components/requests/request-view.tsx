@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { generateBriefingNotes } from "@/ai/flows/generate-briefing-notes";
 import { detectDataInconsistencies } from "@/ai/flows/data-inconsistency-detection";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 
 interface RequestViewProps {
     request: Request;
@@ -71,6 +72,58 @@ export function RequestView({ request }: RequestViewProps) {
         }
     };
 
+    const renderDemographicInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="Total population (in million)" />
+            <Input placeholder="Decadal Growth (%)" />
+            <Input placeholder="Population density (per sq. km.)" />
+            <Input placeholder="Projected Total Population '000" />
+            <Input placeholder="Sex Ratio at Birth" />
+            <Input placeholder="Total Fertility Rate" />
+            <Input placeholder="Birth rate" />
+            <Input placeholder="Death Rate" />
+            <Input placeholder="Maternal Mortality Ratio" />
+            <Input placeholder="Infant Mortality Rate" />
+        </div>
+    );
+
+    const renderHealthResourceInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="Health Worker (Female)/ANM at Sub-Centres (SCs), Rural" />
+            <Input placeholder="Health Worker (Male) at Sub-Centres (SCs), Rural" />
+            <Input placeholder="Doctors at PHCs" />
+            <Input placeholder="Total specialists at CHCs" />
+        </div>
+    );
+
+    const renderPhysicalProgressInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input placeholder="ASHA in position with drug kits (Rural)" />
+            <Input placeholder="ASHA in position with drug kits (Urban)" />
+            <Input placeholder="ASHAs in position received 6th and 7th Module training" />
+            <Input placeholder="Sub-Centre without ANM" />
+            <Input placeholder="Sub Centre is functional with Second ANM" />
+            <Input placeholder="PHCs functioning on 24x7 basis" />
+            <Input placeholder="CHCs functioning on 24x7 basis" />
+        </div>
+    );
+
+    const renderFinancialProgressInputs = () => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Input placeholder="Allocation (by GOI)" />
+            <Input placeholder="Release (by GOI)" />
+            <Input placeholder="Expenditure (by State)" />
+        </div>
+    );
+    
+    const renderAyushmanBharatInputs = () => (
+        <div className="grid grid-cols-1 gap-4">
+            <Input placeholder="Issued Ayushman Cards" />
+            <Input placeholder="Total Empanelled Hospitals" />
+            <Input placeholder="Total number of Authorised Hospital Admissions till date" />
+        </div>
+    );
+
     const renderActionPanel = () => {
         if (!isAssignee || request.status === 'Completed' || request.status === 'Rejected') {
             return null;
@@ -84,7 +137,30 @@ export function RequestView({ request }: RequestViewProps) {
                         <CardDescription>Please provide the requested information and attach relevant files.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <Textarea placeholder="Type your report here..." rows={6} />
+                        <Accordion type="multiple" className="w-full">
+                            <AccordionItem value="item-1">
+                                <AccordionTrigger>1. Health and Demographic Indicators</AccordionTrigger>
+                                <AccordionContent>{renderDemographicInputs()}</AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-2">
+                                <AccordionTrigger>3. Health-Human Resource (Rural)</AccordionTrigger>
+                                <AccordionContent>{renderHealthResourceInputs()}</AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="item-3">
+                                <AccordionTrigger>5. Salient Features of Physical Progress under NHM</AccordionTrigger>
+                                <AccordionContent>{renderPhysicalProgressInputs()}</AccordionContent>
+                            </AccordionItem>
+                             <AccordionItem value="item-4">
+                                <AccordionTrigger>6. Financial Progress under NRHM</AccordionTrigger>
+                                <AccordionContent>{renderFinancialProgressInputs()}</AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-5">
+                                <AccordionTrigger>7. Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana (AB-PMJAY)</AccordionTrigger>
+                                <AccordionContent>{renderAyushmanBharatInputs()}</AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+                        <Separator />
+                        <Textarea placeholder="Add a summary or any additional notes..." rows={4} />
                         <div className="grid w-full max-w-sm items-center gap-1.5">
                             <Label htmlFor="files">Attach Files</Label>
                             <Input id="files" type="file" multiple />
