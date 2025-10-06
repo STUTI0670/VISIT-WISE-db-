@@ -7,7 +7,7 @@ import { AuditTrail } from "./audit-trail";
 import { useAuth } from "@/hooks/use-auth";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
-import { Paperclip, Send, ThumbsDown, ThumbsUp, Lightbulb, FileWarning, Loader2 } from "lucide-react";
+import { Paperclip, Send, ThumbsDown, ThumbsUp, Lightbulb, FileWarning } from "lucide-react";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Separator } from "../ui/separator";
@@ -135,6 +135,7 @@ export function RequestView({ request }: RequestViewProps) {
                         <Button onClick={handleGenerateBriefing} disabled={isBriefingLoading}>
                             <Lightbulb className="mr-2 h-4 w-4" /> {isBriefingLoading ? 'Generating...' : 'Generate Briefing Note'}
                         </Button>
+                        {isBriefingLoading && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">Generating briefing note...</p>}
                         {briefingNote && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">{briefingNote}</p>}
                     </CardContent>
                 </Card>
@@ -146,6 +147,7 @@ export function RequestView({ request }: RequestViewProps) {
                         <Button onClick={handleDetectInconsistencies} disabled={isInconsistencyLoading} variant="secondary">
                             <FileWarning className="mr-2 h-4 w-4" /> {isInconsistencyLoading ? 'Analyzing...' : 'Detect Inconsistencies'}
                         </Button>
+                        {isInconsistencyLoading && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">Analyzing for inconsistencies...</p>}
                         {inconsistencyReport && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">{inconsistencyReport}</p>}
                     </CardContent>
                 </Card>
