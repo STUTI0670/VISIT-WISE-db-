@@ -65,5 +65,3 @@ const generateLocalReportFlow = ai.defineFlow(
     return llmResponse.output!;
   }
 );
-
-    
