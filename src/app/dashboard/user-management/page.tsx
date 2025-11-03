@@ -38,18 +38,34 @@ import {
   } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { USERS } from '@/lib/data';
-import { Edit, Trash2, PlusCircle } from 'lucide-react';
+import { USERS, USER_ROLES } from '@/lib/data';
+import { Edit, Trash2, PlusCircle, X as XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { User, UserRole, UserRoleAssignment } from '@/types';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from '@/components/ui/select';
 
 export default function UserManagementPage() {
   const { hasRole, user } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  
+  const [isAddUserDialogOpen, setAddUserDialogOpen] = useState(false);
+  const [isEditUserDialogOpen, setEditUserDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [editedRoles, setEditedRoles] = useState<UserRoleAssignment[]>([]);
+  const [newRole, setNewRole] = useState<UserRole | ''>('');
+  const [newState, setNewState] = useState('');
+
 
   useEffect(() => {
     if (!user) {
@@ -66,6 +82,7 @@ export default function UserManagementPage() {
       title: 'User Created',
       description: 'The new user has been successfully created.',
     });
+    setAddUserDialogOpen(false);
   };
 
   const handleDeleteUser = () => {
@@ -76,6 +93,44 @@ export default function UserManagementPage() {
       });
   }
 
+  const handleEditUserClick = (user: User) => {
+    setSelectedUser(user);
+    setEditedRoles([...user.roles]);
+    setEditUserDialogOpen(true);
+  }
+
+  const handleSaveUserChanges = () => {
+    if (selectedUser) {
+        // Here you would typically call an API to save the changes.
+        // For now, we'll just show a toast.
+        console.log('Saving changes for user:', selectedUser.id, 'New roles:', editedRoles);
+        toast({
+            title: 'User Updated',
+            description: `${selectedUser.name}'s roles have been updated.`
+        });
+    }
+    setEditUserDialogOpen(false);
+    setSelectedUser(null);
+  };
+
+  const handleAddRoleToUser = () => {
+    if (newRole) {
+        const roleToAdd: UserRoleAssignment = { role: newRole };
+        const stateSpecificRoles: UserRole[] = ['State Advisor', 'State YP', 'Division HOD', 'Division YP'];
+        if (stateSpecificRoles.includes(newRole) && newState) {
+            roleToAdd.state = newState;
+        }
+        setEditedRoles([...editedRoles, roleToAdd]);
+        setNewRole('');
+        setNewState('');
+    }
+  }
+
+  const handleRemoveRoleFromUser = (index: number) => {
+    setEditedRoles(editedRoles.filter((_, i) => i !== index));
+  }
+
+
   if (!user || !hasRole('Super Admin')) {
     return (
         <div className="flex h-screen items-center justify-center">
@@ -83,6 +138,8 @@ export default function UserManagementPage() {
         </div>
     );
   }
+
+  const stateSpecificRoles: UserRole[] = ['State Advisor', 'State YP', 'Division HOD', 'Division YP'];
 
   return (
     <div className="flex flex-col gap-6">
@@ -95,7 +152,7 @@ export default function UserManagementPage() {
                     Manage user roles and state-wise permissions.
                 </CardDescription>
             </div>
-            <Dialog>
+            <Dialog open={isAddUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
                 <DialogTrigger asChild>
                     <Button size="sm">
                         <PlusCircle className="mr-2 h-4 w-4" />
@@ -164,7 +221,7 @@ export default function UserManagementPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-right space-x-2">
-                    <Button size="sm" variant="outline">
+                    <Button size="sm" variant="outline" onClick={() => handleEditUserClick(u)}>
                       <Edit className="mr-2 h-4 w-4" /> Edit
                     </Button>
                     <AlertDialog>
@@ -197,6 +254,64 @@ export default function UserManagementPage() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Edit User Dialog */}
+      <Dialog open={isEditUserDialogOpen} onOpenChange={setEditUserDialogOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+                <DialogTitle>Edit User: {selectedUser?.name}</DialogTitle>
+                <DialogDescription>
+                    Add or remove roles and state assignments for this user.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-6 py-4">
+                <div className="space-y-2">
+                    <Label>Current Roles</Label>
+                    <div className="flex flex-wrap gap-2 rounded-lg border bg-muted p-2 min-h-[40px]">
+                        {editedRoles.length > 0 ? editedRoles.map((role, index) => (
+                            <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                                {role.role} {role.state ? `(${role.state})` : ''}
+                                <button onClick={() => handleRemoveRoleFromUser(index)} className="rounded-full hover:bg-background/50">
+                                    <XIcon className="h-3 w-3" />
+                                </button>
+                            </Badge>
+                        )) : <span className="text-sm text-muted-foreground px-2">No roles assigned.</span>}
+                    </div>
+                </div>
+
+                <div className="space-y-2">
+                    <Label>Add New Role</Label>
+                    <div className="flex gap-2">
+                        <Select value={newRole} onValueChange={(value) => setNewRole(value as UserRole)}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select a role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {USER_ROLES.filter(r => r !== 'Super Admin').map(role => (
+                                    <SelectItem key={role} value={role}>{role}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {newRole && stateSpecificRoles.includes(newRole) && (
+                            <Input 
+                                placeholder="Enter State" 
+                                value={newState}
+                                onChange={(e) => setNewState(e.target.value)}
+                                className="w-[150px]"
+                            />
+                        )}
+                        <Button onClick={handleAddRoleToUser}>Add Role</Button>
+                    </div>
+                </div>
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setEditUserDialogOpen(false)}>Cancel</Button>
+                <Button type="submit" onClick={handleSaveUserChanges}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
+    
