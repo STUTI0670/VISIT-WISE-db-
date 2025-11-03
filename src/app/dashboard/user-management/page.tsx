@@ -38,7 +38,7 @@ import {
   } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { USERS, USER_ROLES, DIVISIONS } from '@/lib/data';
+import { USERS, USER_ROLES, DIVISIONS, STATES } from '@/lib/data';
 import { Edit, Trash2, PlusCircle, X as XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -305,11 +305,16 @@ export default function UserManagementPage() {
                             </SelectContent>
                         </Select>
                         {newRole && stateSpecificRoles.includes(newRole) && (
-                            <Input 
-                                placeholder="Enter State" 
-                                value={newState}
-                                onChange={(e) => setNewState(e.target.value)}
-                            />
+                             <Select value={newState} onValueChange={setNewState}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select State" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {STATES.map(st => (
+                                        <SelectItem key={st} value={st}>{st}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         )}
                         {newRole && divisionSpecificRoles.includes(newRole) && (
                             <Select value={newDivision} onValueChange={setNewDivision}>

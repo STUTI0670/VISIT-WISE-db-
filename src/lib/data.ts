@@ -77,6 +77,17 @@ export const USER_ROLES: UserRole[] = [
   'Super Admin'
 ];
 
+export const STATES = [
+    'Uttar Pradesh',
+    'Maharashtra',
+    'Punjab',
+    'Gujarat',
+    'Karnataka',
+    'Rajasthan',
+    'Andhra Pradesh',
+    'Tamil Nadu',
+];
+
 export const DIVISIONS = [
     'Education',
     'Health',
