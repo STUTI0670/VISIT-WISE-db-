@@ -49,4 +49,6 @@ export type Request = {
     files: string[];
   };
   auditTrail: AuditLog[];
+  flowDirection: 'up' | 'down'; // 'up' for approval, 'down' for allocation
+  assignedBy: string; // userId of who assigned it
 };
