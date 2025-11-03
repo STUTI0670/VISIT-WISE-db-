@@ -42,8 +42,8 @@ export const USERS: User[] = [
     id: 'user-4',
     name: 'Saanvi Gupta',
     roles: [
-        { role: 'Division HOD', state: 'Uttar Pradesh' },
-        { role: 'Division HOD', state: 'Maharashtra' }
+        { role: 'Division HOD', state: 'Uttar Pradesh', division: 'Education' },
+        { role: 'Division HOD', state: 'Maharashtra', division: 'Health' }
     ],
     email: 'hod.up.education@gov.in',
     password: 'HOD@123',
@@ -52,7 +52,7 @@ export const USERS: User[] = [
   {
     id: 'user-5',
     name: 'Vihaan Kumar',
-    roles: [{ role: 'Division YP', state: 'Maharashtra' }],
+    roles: [{ role: 'Division YP', state: 'Maharashtra', division: 'Health' }],
     email: 'yp.div.up@gov.in',
     password: 'DivYP@123',
     avatarUrl: 'https://picsum.photos/seed/5/100/100',
@@ -75,6 +75,15 @@ export const USER_ROLES: UserRole[] = [
   'Division YP',
   'PMO Viewer',
   'Super Admin'
+];
+
+export const DIVISIONS = [
+    'Education',
+    'Health',
+    'Energy',
+    'Agriculture',
+    'Technology',
+    'Infrastructure'
 ];
 
 export const REQUESTS: Request[] = [
@@ -111,7 +120,7 @@ export const REQUESTS: Request[] = [
     status: 'Pending Division HOD',
     currentAssigneeId: 'user-4',
     state: 'Uttar Pradesh',
-    division: 'Healthcare',
+    division: 'Health',
     flowDirection: 'up',
     submittedData: {
       text: 'Initial data on hospital bed capacity and primary health center staffing has been compiled. File attached with raw numbers.',

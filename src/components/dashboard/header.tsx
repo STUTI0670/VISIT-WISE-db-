@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { LogOut } from 'lucide-react';
 import { Badge } from '../ui/badge';
+import { UserRoleAssignment } from '@/types';
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -25,6 +26,18 @@ export default function Header() {
       return `${names[0][0]}${names[1][0]}`;
     }
     return names[0].substring(0, 2);
+  };
+
+  const formatRole = (role: UserRoleAssignment) => {
+    let formatted = role.role;
+    if (role.state) {
+      formatted += ` (${role.state}`;
+      if (role.division) {
+        formatted += ` - ${role.division}`;
+      }
+      formatted += ')';
+    }
+    return formatted;
   };
 
   return (
@@ -49,7 +62,7 @@ export default function Header() {
               <div className="flex flex-wrap gap-1 mt-2">
                 {user?.roles.map((role, index) => (
                   <Badge key={index} variant="secondary" className="text-xs">
-                    {role.role} {role.state ? `(${role.state})` : ''}
+                    {formatRole(role)}
                   </Badge>
                 ))}
               </div>

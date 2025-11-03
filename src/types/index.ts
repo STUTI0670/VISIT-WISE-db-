@@ -11,6 +11,7 @@ export type UserRole =
 export interface UserRoleAssignment {
     role: UserRole;
     state?: string; // Optional state for state-specific roles
+    division?: string; // Optional division for division-specific roles
 }
 
 export type User = {

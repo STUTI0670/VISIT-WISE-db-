@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { UserRoleAssignment } from '@/types';
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -29,6 +30,18 @@ export default function SettingsPage() {
       title: 'Profile Updated',
       description: 'Your name has been successfully updated.',
     });
+  };
+
+  const formatRole = (role: UserRoleAssignment) => {
+    let formatted = role.role;
+    if (role.state) {
+      formatted += ` (${role.state}`;
+      if (role.division) {
+        formatted += ` - ${role.division}`;
+      }
+      formatted += ')';
+    }
+    return formatted;
   };
 
   return (
@@ -57,7 +70,7 @@ export default function SettingsPage() {
                  <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-2 min-h-[40px]">
                     {user?.roles.map((role, index) => (
                         <Badge key={index} variant="secondary" className="text-sm">
-                            {role.role} {role.state ? `(${role.state})` : ''}
+                            {formatRole(role)}
                         </Badge>
                     ))}
                 </div>

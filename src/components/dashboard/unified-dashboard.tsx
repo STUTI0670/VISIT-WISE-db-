@@ -40,19 +40,23 @@ export default function UnifiedDashboard() {
   const [taskFilter, setTaskFilter] = useState<FilterType>('all');
   const [stateFilter, setStateFilter] = useState<string>('all');
   const [roleFilter, setRoleFilter] = useState<string>('all');
+  const [divisionFilter, setDivisionFilter] = useState<string>('all');
 
-  const userStates = useMemo(() => {
-    if (!user) return [];
-    const states = user.roles
-      .map(r => r.state)
-      .filter((s): s is string => !!s);
-    return ['all', ...Array.from(new Set(states))];
-  }, [user]);
-
-  const userRoles = useMemo(() => {
-    if (!user) return [];
-    const roles = user.roles.map(r => r.role);
-    return ['all', ...Array.from(new Set(roles))];
+  const userAssignments = useMemo(() => {
+    if (!user) return { states: [], roles: [], divisions: [] };
+    const states = new Set<string>();
+    const roles = new Set<string>();
+    const divisions = new Set<string>();
+    user.roles.forEach(r => {
+        roles.add(r.role);
+        if (r.state) states.add(r.state);
+        if (r.division) divisions.add(r.division);
+    });
+    return {
+        states: ['all', ...Array.from(states)],
+        roles: ['all', ...Array.from(roles)],
+        divisions: ['all', ...Array.from(divisions)],
+    }
   }, [user]);
 
   const findUserName = (userId: string) =>
@@ -62,24 +66,38 @@ export default function UnifiedDashboard() {
     if (!user) return [];
     
     return REQUESTS.filter(r => {
-        const isAssignee = r.currentAssigneeId === user.id;
-
-        // Super Admin and CEO NITI can see all requests if no filter is applied
-        if ((hasRole('Super Admin') || hasRole('CEO NITI')) && stateFilter === 'all' && roleFilter === 'all') {
+        // Super Admin and CEO NITI can see everything if no filter is applied
+        if ((hasRole('Super Admin') || hasRole('CEO NITI')) && stateFilter === 'all' && divisionFilter === 'all') {
              return true;
         }
-
-        const userRoleAssignments = user.roles;
-        const matchesRoleAndState = userRoleAssignments.some(assignment => {
-            const roleMatch = roleFilter === 'all' || assignment.role === roleFilter;
-            const stateMatch = stateFilter === 'all' || assignment.state === r.state;
-            return roleMatch && stateMatch && isAssignee;
-        });
         
-        return matchesRoleAndState;
+        // Check if the request state matches the state filter
+        if (stateFilter !== 'all' && r.state !== stateFilter) {
+            return false;
+        }
+
+        // Check if the request division matches the division filter
+        if (divisionFilter !== 'all' && r.division !== divisionFilter) {
+            return false;
+        }
+
+        // Check if the current user is assigned this task based on their roles
+        const isAssignee = r.currentAssigneeId === user.id;
+
+        // If a role filter is applied, check if the user has that role for the request's context
+        if (roleFilter !== 'all') {
+            const hasMatchingRole = user.roles.some(assignment => 
+                assignment.role === roleFilter &&
+                (!assignment.state || assignment.state === r.state) &&
+                (!assignment.division || assignment.division === r.division)
+            );
+            return isAssignee && hasMatchingRole;
+        }
+        
+        return isAssignee;
     });
 
-  }, [user, stateFilter, roleFilter, hasRole]);
+  }, [user, stateFilter, roleFilter, divisionFilter, hasRole]);
 
   const filteredTasks = useMemo(() => {
     return myTasks.filter(task => {
@@ -193,12 +211,12 @@ export default function UnifiedDashboard() {
             </Select>
           </div>
           <div className="flex-1">
-            <Select value={stateFilter} onValueChange={setStateFilter} disabled={userStates.length <= 1}>
+            <Select value={stateFilter} onValueChange={setStateFilter} disabled={userAssignments.states.length <= 1}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter by State" />
               </SelectTrigger>
               <SelectContent>
-                {userStates.map(state => (
+                {userAssignments.states.map(state => (
                   <SelectItem key={state} value={state}>
                     {state === 'all' ? 'All States' : state}
                   </SelectItem>
@@ -206,13 +224,27 @@ export default function UnifiedDashboard() {
               </SelectContent>
             </Select>
           </div>
+           <div className="flex-1">
+            <Select value={divisionFilter} onValueChange={setDivisionFilter} disabled={userAssignments.divisions.length <= 1}>
+              <SelectTrigger>
+                <SelectValue placeholder="Filter by Division" />
+              </SelectTrigger>
+              <SelectContent>
+                {userAssignments.divisions.map(div => (
+                  <SelectItem key={div} value={div}>
+                    {div === 'all' ? 'All Divisions' : div}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="flex-1">
-            <Select value={roleFilter} onValueChange={setRoleFilter} disabled={userRoles.length <= 1}>
+            <Select value={roleFilter} onValueChange={setRoleFilter} disabled={userAssignments.roles.length <= 1}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter by Role" />
               </SelectTrigger>
               <SelectContent>
-                {userRoles.map(role => (
+                {userAssignments.roles.map(role => (
                   <SelectItem key={role} value={role}>
                     {role === 'all' ? 'All Roles' : role}
                   </SelectItem>

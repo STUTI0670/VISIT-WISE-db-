@@ -38,7 +38,7 @@ import {
   } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { USERS, USER_ROLES } from '@/lib/data';
+import { USERS, USER_ROLES, DIVISIONS } from '@/lib/data';
 import { Edit, Trash2, PlusCircle, X as XIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -65,7 +65,19 @@ export default function UserManagementPage() {
   const [editedRoles, setEditedRoles] = useState<UserRoleAssignment[]>([]);
   const [newRole, setNewRole] = useState<UserRole | ''>('');
   const [newState, setNewState] = useState('');
+  const [newDivision, setNewDivision] = useState('');
 
+  const formatRole = (role: UserRoleAssignment) => {
+    let formatted = role.role;
+    if (role.state) {
+      formatted += ` (${role.state}`;
+      if (role.division) {
+        formatted += ` - ${role.division}`;
+      }
+      formatted += ')';
+    }
+    return formatted;
+  };
 
   useEffect(() => {
     if (!user) {
@@ -117,12 +129,19 @@ export default function UserManagementPage() {
     if (newRole) {
         const roleToAdd: UserRoleAssignment = { role: newRole };
         const stateSpecificRoles: UserRole[] = ['State Advisor', 'State YP', 'Division HOD', 'Division YP'];
+        const divisionSpecificRoles: UserRole[] = ['Division HOD', 'Division YP'];
+        
         if (stateSpecificRoles.includes(newRole) && newState) {
             roleToAdd.state = newState;
         }
+        if (divisionSpecificRoles.includes(newRole) && newDivision) {
+            roleToAdd.division = newDivision;
+        }
+
         setEditedRoles([...editedRoles, roleToAdd]);
         setNewRole('');
         setNewState('');
+        setNewDivision('');
     }
   }
 
@@ -140,6 +159,7 @@ export default function UserManagementPage() {
   }
 
   const stateSpecificRoles: UserRole[] = ['State Advisor', 'State YP', 'Division HOD', 'Division YP'];
+  const divisionSpecificRoles: UserRole[] = ['Division HOD', 'Division YP'];
 
   return (
     <div className="flex flex-col gap-6">
@@ -149,7 +169,7 @@ export default function UserManagementPage() {
             <div>
                 <CardTitle>All Users</CardTitle>
                 <CardDescription>
-                    Manage user roles and state-wise permissions.
+                    Manage user roles, states, and divisions.
                 </CardDescription>
             </div>
             <Dialog open={isAddUserDialogOpen} onOpenChange={setAddUserDialogOpen}>
@@ -179,14 +199,6 @@ export default function UserManagementPage() {
                             <Label htmlFor="password" className="text-right">Password</Label>
                             <Input id="password" type="password" placeholder="••••••••" className="col-span-3" />
                         </div>
-                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="roles" className="text-right">Roles</Label>
-                            <Input id="roles" placeholder="e.g. State YP, Division HOD" className="col-span-3" />
-                        </div>
-                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="states" className="text-right">States</Label>
-                            <Input id="states" placeholder="e.g. Gujarat, Uttar Pradesh" className="col-span-3" />
-                        </div>
                     </div>
                     <DialogFooter>
                         <Button type="submit" onClick={handleAddUser}>Create User</Button>
@@ -214,7 +226,7 @@ export default function UserManagementPage() {
                     <div className="flex flex-wrap gap-1">
                         {u.roles.map((r, index) => (
                             <Badge key={index} variant="secondary">
-                                {r.role} {r.state ? `(${r.state})` : ''}
+                                {formatRole(r)}
                             </Badge>
                         ))}
                         {u.roles.length === 0 && <Badge variant="outline">No Roles</Badge>}
@@ -261,7 +273,7 @@ export default function UserManagementPage() {
             <DialogHeader>
                 <DialogTitle>Edit User: {selectedUser?.name}</DialogTitle>
                 <DialogDescription>
-                    Add or remove roles and state assignments for this user.
+                    Add or remove roles and assignments for this user.
                 </DialogDescription>
             </DialogHeader>
             <div className="grid gap-6 py-4">
@@ -270,7 +282,7 @@ export default function UserManagementPage() {
                     <div className="flex flex-wrap gap-2 rounded-lg border bg-muted p-2 min-h-[40px]">
                         {editedRoles.length > 0 ? editedRoles.map((role, index) => (
                             <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                                {role.role} {role.state ? `(${role.state})` : ''}
+                                {formatRole(role)}
                                 <button onClick={() => handleRemoveRoleFromUser(index)} className="rounded-full hover:bg-background/50">
                                     <XIcon className="h-3 w-3" />
                                 </button>
@@ -281,7 +293,7 @@ export default function UserManagementPage() {
 
                 <div className="space-y-2">
                     <Label>Add New Role</Label>
-                    <div className="flex gap-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                         <Select value={newRole} onValueChange={(value) => setNewRole(value as UserRole)}>
                             <SelectTrigger>
                                 <SelectValue placeholder="Select a role" />
@@ -297,10 +309,23 @@ export default function UserManagementPage() {
                                 placeholder="Enter State" 
                                 value={newState}
                                 onChange={(e) => setNewState(e.target.value)}
-                                className="w-[150px]"
                             />
                         )}
-                        <Button onClick={handleAddRoleToUser}>Add Role</Button>
+                        {newRole && divisionSpecificRoles.includes(newRole) && (
+                            <Select value={newDivision} onValueChange={setNewDivision}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select Division" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {DIVISIONS.map(div => (
+                                        <SelectItem key={div} value={div}>{div}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        )}
+                    </div>
+                    <div className="pt-2">
+                         <Button onClick={handleAddRoleToUser} disabled={!newRole}>Add Role</Button>
                     </div>
                 </div>
             </div>
@@ -313,5 +338,3 @@ export default function UserManagementPage() {
     </div>
   );
 }
-
-    
