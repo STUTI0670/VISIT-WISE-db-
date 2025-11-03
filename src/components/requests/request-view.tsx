@@ -145,7 +145,7 @@ export function RequestView({ request }: RequestViewProps) {
     };
 
     const renderAIPanels = () => {
-        if (user?.role !== 'CEO NITI') return null;
+        if (!request.submittedData) return null;
 
         return (
             <>
