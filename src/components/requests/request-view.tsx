@@ -12,9 +12,10 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Separator } from "../ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { generateBriefingNotes } from "@/ai/flows/generate-briefing-notes";
 import { detectDataInconsistencies } from "@/ai/flows/data-inconsistency-detection";
+import { Skeleton } from "../ui/skeleton";
 
 interface RequestViewProps {
     request: Request;
@@ -25,11 +26,32 @@ export function RequestView({ request }: RequestViewProps) {
     const { toast } = useToast();
     const [briefingNote, setBriefingNote] = useState<string | null>(null);
     const [inconsistencyReport, setInconsistencyReport] = useState<string | null>(null);
+    const [summary, setSummary] = useState<string | null>(null);
 
     const [isBriefingLoading, setIsBriefingLoading] = useState(false);
     const [isInconsistencyLoading, setIsInconsistencyLoading] = useState(false);
+    const [isSummaryLoading, setIsSummaryLoading] = useState(false);
     
     const isAssignee = user?.id === request.currentAssigneeId;
+
+    useEffect(() => {
+        const generateSummary = async () => {
+            if (request.submittedData?.text) {
+                setIsSummaryLoading(true);
+                try {
+                    const result = await generateBriefingNotes({ consolidatedReport: request.submittedData.text });
+                    setSummary(result.briefingNote);
+                } catch (error) {
+                    // Fail silently
+                    console.error("Failed to generate summary:", error);
+                } finally {
+                    setIsSummaryLoading(false);
+                }
+            }
+        };
+        generateSummary();
+    }, [request.submittedData?.text]);
+
 
     const handleAction = (action: 'submit' | 'approve' | 'reject') => {
         toast({
@@ -135,7 +157,7 @@ export function RequestView({ request }: RequestViewProps) {
                         <Button onClick={handleGenerateBriefing} disabled={isBriefingLoading}>
                             <Lightbulb className="mr-2 h-4 w-4" /> {isBriefingLoading ? 'Generating...' : 'Generate Briefing Note'}
                         </Button>
-                        {isBriefingLoading && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">Generating briefing note...</p>}
+                        {isBriefingLoading && <div className="mt-4 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>}
                         {briefingNote && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">{briefingNote}</p>}
                     </CardContent>
                 </Card>
@@ -147,7 +169,7 @@ export function RequestView({ request }: RequestViewProps) {
                         <Button onClick={handleDetectInconsistencies} disabled={isInconsistencyLoading} variant="secondary">
                             <FileWarning className="mr-2 h-4 w-4" /> {isInconsistencyLoading ? 'Analyzing...' : 'Detect Inconsistencies'}
                         </Button>
-                        {isInconsistencyLoading && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">Analyzing for inconsistencies...</p>}
+                        {isInconsistencyLoading && <div className="mt-4 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>}
                         {inconsistencyReport && <p className="mt-4 p-4 border rounded-md bg-muted text-sm">{inconsistencyReport}</p>}
                     </CardContent>
                 </Card>
@@ -186,6 +208,20 @@ export function RequestView({ request }: RequestViewProps) {
                             <CardTitle>Submitted Information</CardTitle>
                         </CardHeader>
                         <CardContent>
+                            {isSummaryLoading ? (
+                                <div className="space-y-2">
+                                    <Skeleton className="h-4 w-full" />
+                                    <Skeleton className="h-4 w-full" />
+                                    <Skeleton className="h-4 w-3/4" />
+                                </div>
+                            ) : (
+                                summary && (
+                                    <div className="mb-4 p-3 border rounded-md bg-muted/50 text-sm">
+                                        <p className="font-semibold text-primary mb-2">AI Summary</p>
+                                        <p className="text-muted-foreground">{summary}</p>
+                                    </div>
+                                )
+                            )}
                             <p className="whitespace-pre-wrap">{request.submittedData.text}</p>
                             {request.submittedData.files && request.submittedData.files.length > 0 && (
                                 <div className="mt-4">
