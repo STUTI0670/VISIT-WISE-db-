@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -12,7 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/use-auth';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { LogOut, User as UserIcon } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { Badge } from '../ui/badge';
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -40,13 +42,17 @@ export default function Header() {
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56" align="end" forceMount>
+        <DropdownMenuContent className="w-64" align="end" forceMount>
           <DropdownMenuLabel className="font-normal">
             <div className="flex flex-col space-y-1">
               <p className="text-sm font-medium leading-none">{user?.name}</p>
-              <p className="text-xs leading-none text-muted-foreground">
-                {user?.role}
-              </p>
+              <div className="flex flex-wrap gap-1 mt-2">
+                {user?.roles.map((role, index) => (
+                  <Badge key={index} variant="secondary" className="text-xs">
+                    {role.role} {role.state ? `(${role.state})` : ''}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

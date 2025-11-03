@@ -1,3 +1,4 @@
+
 'use client';
 import {
     SidebarMenu,
@@ -5,13 +6,13 @@ import {
     SidebarMenuButton,
   } from '@/components/ui/sidebar';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, FileText, Settings, BarChart2 } from 'lucide-react';
+import { LayoutDashboard, FileText, Settings, BarChart2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
   
 export function SidebarNav() {
     const pathname = usePathname();
-    const { user } = useAuth();
+    const { user, hasRole } = useAuth();
 
     const menuItems = [
         {
@@ -33,10 +34,16 @@ export function SidebarNav() {
             roles: ['CEO NITI', 'PMO Viewer'],
         },
         {
+            href: '/dashboard/user-management',
+            label: 'User Management',
+            icon: Users,
+            roles: ['Super Admin'],
+        },
+        {
           href: '/dashboard/settings',
           label: 'Settings',
           icon: Settings,
-          roles: ['CEO NITI', 'State Advisor', 'State YP', 'Division HOD', 'Division YP', 'PMO Viewer'],
+          roles: ['CEO NITI', 'State Advisor', 'State YP', 'Division HOD', 'Division YP', 'PMO Viewer', 'Super Admin'],
         },
       ];
 
@@ -48,7 +55,7 @@ export function SidebarNav() {
 
     return (
         <SidebarMenu>
-            {menuItems.filter(item => item.roles.includes(user.role)).map((item) => (
+            {menuItems.filter(item => item.roles.some(role => hasRole(role))).map((item) => (
             <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                 asChild

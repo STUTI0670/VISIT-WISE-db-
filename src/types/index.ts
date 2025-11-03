@@ -1,18 +1,25 @@
+
 export type UserRole =
   | 'CEO NITI'
   | 'State Advisor'
   | 'State YP'
   | 'Division HOD'
   | 'Division YP'
-  | 'PMO Viewer';
+  | 'PMO Viewer'
+  | 'Super Admin';
+
+export interface UserRoleAssignment {
+    role: UserRole;
+    state?: string; // Optional state for state-specific roles
+}
 
 export type User = {
   id: string;
   name: string;
-  role: UserRole;
-  avatarUrl: string;
+  roles: UserRoleAssignment[];
   email: string;
   password?: string;
+  avatarUrl: string;
 };
 
 export type RequestStatus =

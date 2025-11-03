@@ -1,11 +1,20 @@
+
 import { User, Request, UserRole } from '@/types';
 import { subDays, formatISO } from 'date-fns';
 
 export const USERS: User[] = [
   {
+    id: 'user-0',
+    name: 'Super Admin',
+    roles: [{ role: 'Super Admin' }],
+    email: 'superadmin@niti.gov.in',
+    password: 'SuperAdmin@123',
+    avatarUrl: 'https://picsum.photos/seed/0/100/100',
+  },
+  {
     id: 'user-1',
     name: 'Aarav Sharma',
-    role: 'CEO NITI',
+    roles: [{ role: 'CEO NITI' }],
     email: 'ceo.niti@gov.in',
     password: 'Ceo@123',
     avatarUrl: 'https://picsum.photos/seed/1/100/100',
@@ -13,7 +22,10 @@ export const USERS: User[] = [
   {
     id: 'user-2',
     name: 'Priya Patel',
-    role: 'State Advisor',
+    roles: [
+        { role: 'State Advisor', state: 'Uttar Pradesh' },
+        { role: 'State Advisor', state: 'Gujarat' }
+    ],
     email: 'advisor.up@gov.in',
     password: 'Advisor@123',
     avatarUrl: 'https://picsum.photos/seed/2/100/100',
@@ -21,7 +33,7 @@ export const USERS: User[] = [
   {
     id: 'user-3',
     name: 'Rohan Mehta',
-    role: 'State YP',
+    roles: [{ role: 'State YP', state: 'Uttar Pradesh' }],
     email: 'yp.up@gov.in',
     password: 'YP@123',
     avatarUrl: 'https://picsum.photos/seed/3/100/100',
@@ -29,7 +41,10 @@ export const USERS: User[] = [
   {
     id: 'user-4',
     name: 'Saanvi Gupta',
-    role: 'Division HOD',
+    roles: [
+        { role: 'Division HOD', state: 'Uttar Pradesh' },
+        { role: 'Division HOD', state: 'Maharashtra' }
+    ],
     email: 'hod.up.education@gov.in',
     password: 'HOD@123',
     avatarUrl: 'https://picsum.photos/seed/4/100/100',
@@ -37,7 +52,7 @@ export const USERS: User[] = [
   {
     id: 'user-5',
     name: 'Vihaan Kumar',
-    role: 'Division YP',
+    roles: [{ role: 'Division YP', state: 'Maharashtra' }],
     email: 'yp.div.up@gov.in',
     password: 'DivYP@123',
     avatarUrl: 'https://picsum.photos/seed/5/100/100',
@@ -45,7 +60,7 @@ export const USERS: User[] = [
   {
     id: 'user-6',
     name: 'Anika Singh',
-    role: 'PMO Viewer',
+    roles: [{ role: 'PMO Viewer' }],
     email: 'pmo@gov.in',
     password: 'PMO@123',
     avatarUrl: 'https://picsum.photos/seed/6/100/100',
@@ -59,6 +74,7 @@ export const USER_ROLES: UserRole[] = [
   'Division HOD',
   'Division YP',
   'PMO Viewer',
+  'Super Admin'
 ];
 
 export const REQUESTS: Request[] = [

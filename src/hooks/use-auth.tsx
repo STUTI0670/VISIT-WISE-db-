@@ -1,3 +1,4 @@
+
 'use client';
 
 import { USERS, User } from '@/lib/data';
@@ -8,6 +9,7 @@ interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => boolean;
   logout: () => void;
+  hasRole: (role: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -22,7 +24,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     );
     if (userToLogin) {
       setUser(userToLogin);
-      router.push('/dashboard');
+      if (userToLogin.roles.some(r => r.role === 'Super Admin')) {
+        router.push('/dashboard/user-management');
+      } else {
+        router.push('/dashboard');
+      }
       return true;
     }
     return false;
@@ -33,8 +39,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     router.push('/');
   };
 
+  const hasRole = (role: string) => {
+    return user?.roles.some(r => r.role === role) || false;
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, hasRole }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,3 +1,4 @@
+
 'use client';
 import { Request } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -23,7 +24,7 @@ interface RequestViewProps {
 }
 
 export function RequestView({ request }: RequestViewProps) {
-    const { user } = useAuth();
+    const { user, hasRole } = useAuth();
     const { toast } = useToast();
     const [briefingNote, setBriefingNote] = useState<string | null>(null);
     const [inconsistencyReport, setInconsistencyReport] = useState<string | null>(null);
@@ -100,7 +101,7 @@ export function RequestView({ request }: RequestViewProps) {
             return null;
         }
 
-        if (['Division YP', 'State YP'].includes(user?.role || '')) {
+        if (hasRole('Division YP') || hasRole('State YP')) {
             return (
                 <Card>
                     <CardHeader>

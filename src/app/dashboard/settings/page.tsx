@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -51,8 +53,14 @@ export default function SettingsPage() {
                 <Input id="email" type="email" value={user?.email} disabled />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="role">Role</Label>
-                <Input id="role" value={user?.role} disabled />
+                <Label>Roles</Label>
+                 <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-2 min-h-[40px]">
+                    {user?.roles.map((role, index) => (
+                        <Badge key={index} variant="secondary" className="text-sm">
+                            {role.role} {role.state ? `(${role.state})` : ''}
+                        </Badge>
+                    ))}
+                </div>
               </div>
             </CardContent>
             <CardFooter>
