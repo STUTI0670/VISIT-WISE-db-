@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { generateBriefingNotes } from "@/ai/flows/generate-briefing-notes";
 import { detectDataInconsistencies } from "@/ai/flows/data-inconsistency-detection";
 import { Skeleton } from "../ui/skeleton";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 
 interface RequestViewProps {
     request: Request;
@@ -107,16 +108,83 @@ export function RequestView({ request }: RequestViewProps) {
                         <CardDescription>Please provide the requested information and attach relevant files.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                         <Textarea placeholder="Type your summary report here..." rows={8} />
-                         <div className="grid w-full max-w-sm items-center gap-1.5">
-                            <Label htmlFor="files">Attach Files</Label>
-                            <Input id="files" type="file" multiple />
+                        <Accordion type="multiple" className="w-full">
+                            <AccordionItem value="item-1">
+                                <AccordionTrigger>1. Health and Demographic Indicators</AccordionTrigger>
+                                <AccordionContent className="grid grid-cols-2 gap-4">
+                                    <Input placeholder="Total population (in million)" />
+                                    <Input placeholder="Decadal Growth (%)" />
+                                    <Input placeholder="Population density (per sq. km.)" />
+                                    <Input placeholder="Projected Total Population '000" />
+                                    <Input placeholder="Sex Ratio at Birth" />
+                                    <Input placeholder="Total Fertility Rate" />
+                                    <Input placeholder="Birth rate" />
+                                    <Input placeholder="Death Rate" />
+                                    <Input placeholder="Maternal Mortality Ratio" />
+                                    <Input placeholder="Infant Mortality Rate" />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-2">
+                                <AccordionTrigger>2. Health Infrastructure (Rural)</AccordionTrigger>
+                                <AccordionContent className="grid grid-cols-4 gap-2 text-sm text-center">
+                                    <Label className="text-left">Particulars</Label><Label>Required</Label><Label>In position</Label><Label>Shortfall</Label>
+                                    <Label className="text-left font-normal pt-2">Sub-Centre</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                    <Label className="text-left font-normal pt-2">Primary Health Centre</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                    <Label className="text-left font-normal pt-2">Community Health Centre</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-3">
+                                <AccordionTrigger>3. Health-Human Resource (Rural)</AccordionTrigger>
+                                <AccordionContent className="grid grid-cols-4 gap-2 text-sm text-center">
+                                    <Label className="text-left">Particulars</Label><Label>Required</Label><Label>In position</Label><Label>Shortfall</Label>
+                                    <Label className="text-left font-normal pt-2">Health Worker (Female)/ANM</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                    <Label className="text-left font-normal pt-2">Health Worker (Male)</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                    <Label className="text-left font-normal pt-2">Doctors at PHCs</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                    <Label className="text-left font-normal pt-2">Total specialists at CHCs</Label><Input type="number" /><Input type="number" /><Input type="number" />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-5">
+                                <AccordionTrigger>5. Salient Features of Physical Progress under NHM</AccordionTrigger>
+                                <AccordionContent className="space-y-2">
+                                    <Input placeholder="ASHA in position with drug kits (Rural)" />
+                                    <Input placeholder="ASHA in position with drug kits (Urban)" />
+                                    <Input placeholder="ASHAs in position received 6th and 7th Module training - Rural" />
+                                    <Input placeholder="ASHAs in position trained in 6th & 7th Module - Urban" />
+                                    <Input placeholder="Sub-Centre without ANM" />
+                                    <Input placeholder="Sub Centre is functional with Second ANM" />
+                                    <Input placeholder="PHCs functioning on 24x7 basis" />
+                                    <Input placeholder="CHCs functioning on 24x7 basis" />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-6">
+                                <AccordionTrigger>6. Financial Progress under NRHM</AccordionTrigger>
+                                <AccordionContent className="grid grid-cols-4 gap-2 text-sm text-center">
+                                    <Label className="text-left">Year</Label><Label>Allocation (by GOI)</Label><Label>Release (by GOI)</Label><Label>Expenditure (by State)</Label>
+                                    <Input placeholder="2015-23" /><Input type="number" placeholder="Rs. In Crore" /><Input type="number" placeholder="Rs. In Crore" /><Input type="number" placeholder="Rs. In Crore" />
+                                </AccordionContent>
+                            </AccordionItem>
+                            <AccordionItem value="item-7">
+                                <AccordionTrigger>7. Centrally Sponsored Scheme: AB-PMJAY</AccordionTrigger>
+                                <AccordionContent className="space-y-2">
+                                    <Input placeholder="Issued Ayushman Cards" />
+                                    <Input placeholder="Total Empanelled Hospitals" />
+                                    <Input placeholder="Total number of Authorised Hospital Admissions till date" />
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
+
+                        <div className="pt-4 space-y-4">
+                            <Textarea placeholder="Type your overall summary report here..." rows={4} />
+                             <div className="grid w-full max-w-sm items-center gap-1.5">
+                                <Label htmlFor="files">Attach Files</Label>
+                                <Input id="files" type="file" multiple />
+                            </div>
+                             <div className="flex gap-2">
+                                <Button onClick={() => handleAction('submit')}>
+                                    <Send className="mr-2 h-4 w-4" /> Submit for Approval
+                                </Button>
+                             </div>
                         </div>
-                         <div className="flex gap-2">
-                            <Button onClick={() => handleAction('submit')}>
-                                <Send className="mr-2 h-4 w-4" /> Submit for Approval
-                            </Button>
-                         </div>
                     </CardContent>
                 </Card>
             );
