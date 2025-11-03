@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Bot, Send, X } from 'lucide-react';
+import { Bot, Send } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,7 +43,7 @@ export function AssistantSidebar({ isOpen, onOpenChange }: AssistantSidebarProps
             AI Assistant 🤖
           </SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-[calc(100vh-4.5rem)]">
             <div className='flex-1 overflow-y-auto p-4 space-y-4'>
                 {isLoading && (
                     <div className="p-4 border rounded-md bg-muted">
