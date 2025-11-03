@@ -21,36 +21,36 @@ export const AssistantOutputSchema = z.object({
 export type AssistantOutput = z.infer<typeof AssistantOutputSchema>;
 
 export async function askAI(input: AssistantInput): Promise<AssistantOutput> {
+    const prompt = ai.definePrompt({
+        name: 'assistantPrompt',
+        input: { schema: AssistantInputSchema },
+        output: { schema: AssistantOutputSchema },
+        prompt: `You are a helpful AI assistant for the VisitWise application.
+          You can help users understand the UI and analyze data.
+          
+          The user is currently viewing a page with the following content:
+          ---
+          {{context}}
+          ---
+      
+          The user has asked the following question:
+          "{{query}}"
+      
+          Please provide a helpful and concise answer.
+          `,
+      });
+      
+      const assistantFlow = ai.defineFlow(
+        {
+          name: 'assistantFlow',
+          inputSchema: AssistantInputSchema,
+          outputSchema: AssistantOutputSchema,
+        },
+        async (input) => {
+          const { output } = await prompt(input);
+          return output!;
+        }
+      );
+
   return assistantFlow(input);
 }
-
-const prompt = ai.definePrompt({
-  name: 'assistantPrompt',
-  input: { schema: AssistantInputSchema },
-  output: { schema: AssistantOutputSchema },
-  prompt: `You are a helpful AI assistant for the VisitWise application.
-    You can help users understand the UI and analyze data.
-    
-    The user is currently viewing a page with the following content:
-    ---
-    {{context}}
-    ---
-
-    The user has asked the following question:
-    "{{query}}"
-
-    Please provide a helpful and concise answer.
-    `,
-});
-
-const assistantFlow = ai.defineFlow(
-  {
-    name: 'assistantFlow',
-    inputSchema: AssistantInputSchema,
-    outputSchema: AssistantOutputSchema,
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return output!;
-  }
-);
