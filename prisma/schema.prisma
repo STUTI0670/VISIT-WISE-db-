@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          Int               @id @default(autoincrement())
+  name        String            @unique
+  description String?
+  permissions RolePermission[]
+  userRoles   UserRole[]
+}
+
+model Permission {
+  id          Int               @id @default(autoincrement())
+  name        String            @unique
+  description String?
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    @unique
+  password   String
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  userRoles  UserRole[]
+  submissions Submission[]
+}
+
+model State {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  name      String
+  divisions Division[]
+  userRoles UserRole[]
+  submissions Submission[]
+}
+
+model Division {
+  id        Int       @id @default(autoincrement())
+  stateId   Int
+  code      String?
+  name      String
+  state     State     @relation(fields: [stateId], references: [id])
+  userRoles UserRole[]
+  submissions Submission[]
+}
+
+model UserRole {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  roleId     Int
+  stateId    Int?
+  divisionId Int?
+  assignedBy Int?
+  assignedAt DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id])
+  role       Role      @relation(fields: [roleId], references: [id])
+  state      State?    @relation(fields: [stateId], references: [id])
+  division   Division? @relation(fields: [divisionId], references: [id])
+}
+
+model Submission {
+  id         Int       @id @default(autoincrement())
+  title      String
+  content    Json?
+  stateId    Int?
+  divisionId Int?
+  createdBy  Int?
+  status     String    @default("draft")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now())
+  state      State?    @relation(fields: [stateId], references: [id])
+  division   Division? @relation(fields: [divisionId], references: [id])
+  user       User?     @relation(fields: [createdBy], references: [id])
+}
